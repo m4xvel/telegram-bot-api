@@ -270,6 +270,8 @@ type BaseChat struct {
 	ReplyMarkup              interface{}
 	DisableNotification      bool
 	AllowSendingWithoutReply bool
+
+	MessageThreadID int64
 }
 
 func (chat *BaseChat) params() (Params, error) {
@@ -326,6 +328,8 @@ type MessageConfig struct {
 	ParseMode             string
 	Entities              []MessageEntity
 	DisableWebPagePreview bool
+
+	MessageThreadID int64 `json:"message_thread_id,omitempty"`
 }
 
 func (config MessageConfig) params() (Params, error) {
@@ -339,7 +343,38 @@ func (config MessageConfig) params() (Params, error) {
 	params.AddNonEmpty("parse_mode", config.ParseMode)
 	err = params.AddInterface("entities", config.Entities)
 
+	if config.MessageThreadID != 0 {
+		params.AddNonEmpty("message_thread_id", strconv.FormatInt(config.MessageThreadID, 10))
+	}
+
 	return params, err
+}
+
+func (c DeleteTopicMessageConfig) method() string {
+	return "deleteMessage"
+}
+
+func (c DeleteTopicMessageConfig) params() (Params, error) {
+	p := make(Params)
+
+	p.AddNonZero64("chat_id", c.ChatID)
+	p.AddNonZero("message_id", c.MessageID)
+
+	if c.MessageThreadID != 0 {
+		p.AddNonZero64("message_thread_id", c.MessageThreadID)
+	}
+
+	return p, nil
+}
+
+func NewDeleteTopicMessage(chatID int64, messageID int, threadID int64) DeleteTopicMessageConfig {
+	return DeleteTopicMessageConfig{
+		BaseChat: BaseChat{
+			ChatID:          chatID,
+			MessageThreadID: threadID,
+		},
+		MessageID: messageID,
+	}
 }
 
 func (config MessageConfig) method() string {

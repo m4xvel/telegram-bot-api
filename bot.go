@@ -724,3 +724,49 @@ func EscapeText(parseMode string, text string) string {
 
 	return replacer.Replace(text)
 }
+
+func (bot *BotAPI) SetChatMenuButton(config SetChatMenuButtonConfig) (bool, error) {
+
+	menuButtonData := map[string]interface{}{
+		"type": config.MenuButton.Type,
+	}
+	if config.MenuButton.Text != "" {
+		menuButtonData["text"] = config.MenuButton.Text
+	}
+	if config.MenuButton.WebApp != nil {
+		menuButtonData["web_app"] = map[string]interface{}{
+			"url": config.MenuButton.WebApp.URL,
+		}
+	}
+
+	params := Params{
+		"menu_button": string(mustJSON(menuButtonData)),
+	}
+	if config.ChatID != 0 {
+		params["chat_id"] = fmt.Sprint(config.ChatID)
+	}
+
+	resp, err := bot.MakeRequest("setChatMenuButton", params)
+	if err != nil {
+		return false, err
+	}
+
+	if len(resp.Result) == 0 {
+		return false, fmt.Errorf("empty response from Telegram")
+	}
+
+	var result bool
+	if err := json.Unmarshal(resp.Result, &result); err != nil {
+		return false, fmt.Errorf("failed to unmarshal result: %w", err)
+	}
+
+	return result, nil
+}
+
+func mustJSON(v interface{}) []byte {
+	b, err := json.Marshal(v)
+	if err != nil {
+		panic(err)
+	}
+	return b
+}

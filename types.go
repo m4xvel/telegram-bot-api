@@ -621,6 +621,9 @@ type Message struct {
 	//
 	// optional
 	ReplyMarkup *InlineKeyboardMarkup `json:"reply_markup,omitempty"`
+
+	MessageThreadID int64 `json:"message_thread_id,omitempty"`
+	IsTopicMessage  bool  `json:"is_topic_message,omitempty"`
 }
 
 // Time converts the message timestamp into a Time.
@@ -3222,4 +3225,25 @@ type PreCheckoutQuery struct {
 	//
 	// optional
 	OrderInfo *OrderInfo `json:"order_info,omitempty"`
+}
+
+type SetChatMenuButtonConfig struct {
+	ChatID     int64      `json:"chat_id,omitempty"`
+	MenuButton MenuButton `json:"menu_button"`
+}
+
+// MenuButton описывает кнопку меню
+type MenuButton struct {
+	Type   string      `json:"type"`
+	Text   string      `json:"text,omitempty"`
+	WebApp *WebAppInfo `json:"web_app,omitempty"`
+}
+
+type WebAppInfo struct {
+	URL string `json:"url"`
+}
+
+type DeleteTopicMessageConfig struct {
+	BaseChat
+	MessageID int
 }
